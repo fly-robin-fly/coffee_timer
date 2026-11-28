@@ -86,10 +86,28 @@ void Display::rotateScreen(Orientation ori) {
   lv_obj_invalidate(lv_scr_act());
 }
 
+// Countdown font depends on the remaining time: MM:SS, then seconds only, then a single digit
+static const lv_font_t *countdownFont = NULL;
+
+static void setCountdownFont(const lv_font_t *font) {
+  if (countdownFont == font) return;
+  lv_obj_set_style_text_font(ui_Countdown, font, LV_PART_MAIN | LV_STATE_DEFAULT);
+  countdownFont = font;
+}
+
 void Display::updateTimer(int remSeconds, int selSeconds) {
   int minutes = (int)remSeconds / 60;
   int seconds = (int)remSeconds % 60;
-  lv_label_set_text_fmt(ui_Countdown, "%02d:%02d", minutes, seconds);
+  if (remSeconds >= 60) {
+    setCountdownFont(&ui_font_DynaPuff_54);
+    lv_label_set_text_fmt(ui_Countdown, "%02d:%02d", minutes, seconds);
+  } else if (remSeconds >= 10) {
+    setCountdownFont(&ui_font_DynaPuff_110);
+    lv_label_set_text_fmt(ui_Countdown, "%d", seconds);
+  } else {
+    setCountdownFont(&ui_font_DynaPuff_170);
+    lv_label_set_text_fmt(ui_Countdown, "%d", seconds);
+  }
   int progress = 100 - ((remSeconds * 100) / selSeconds);
   lv_arc_set_value(ui_Arc1, progress);
 }
