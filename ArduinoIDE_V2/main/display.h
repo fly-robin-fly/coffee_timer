@@ -9,5 +9,7 @@ void deepSleep();
 void rotateScreen(Orientation ori);
 void updateTimer(int remSeconds);
 void updateArc(unsigned long elapsedMs, int selSeconds);
+void updateOvertime(int overSeconds);
 void cycleTimerFinish();
+void endTimerFinish();
 }

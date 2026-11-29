@@ -18,6 +18,8 @@ bool displayInitialized = false;
 #define ARC_RED 0xf55442
 #define ARC_DARK_RED 0x4d0000
 
+static lv_color_t countdownColor;  // theme text color, restored after overtime
+
 void disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p) {
   uint32_t w = (area->x2 - area->x1 + 1);
   uint32_t h = (area->y2 - area->y1 + 1);
@@ -49,6 +51,7 @@ void Display::setup() {
 
   ui_init();
   lv_arc_set_range(ui_Arc1, 0, 1000);  // finer steps for a smooth progress arc
+  countdownColor = lv_obj_get_style_text_color(ui_Countdown, LV_PART_MAIN);
   displayInitialized = true;
 }
 
@@ -80,9 +83,11 @@ void Display::deepSleep() {
   delay(120); // Required transition delay for the controller to power down
 }
 
-// Arc state, reset whenever a new timer starts
+// Arc / overtime state, reset whenever a new timer starts
 static int arcValue = -1;
 static uint16_t arcColor = 0;
+static bool overtimeActive = false;
+static int overtimeShown = -1;
 unsigned long lastFinishChange = 0;
 bool finishColorDark = false;
 
@@ -96,6 +101,9 @@ static void resetTimerStyle() {
   arcValue = -1;
   arcColor = 0;
   setArcColor(lv_color_hex(ARC_GREEN));
+  lv_obj_set_style_text_color(ui_Countdown, countdownColor, LV_PART_MAIN);
+  overtimeActive = false;
+  overtimeShown = -1;
   finishColorDark = false;
 }
 
@@ -153,10 +161,29 @@ void Display::updateArc(unsigned long elapsedMs, int selSeconds) {
   setArcColor(c);
 }
 
+// Counts up after 0 in red as "+N", always in the 110 font (the only one with "+";
+// "+N" in the 170 font would not fit inside the arc). N stays below 60.
+void Display::updateOvertime(int overSeconds) {
+  if (!overtimeActive) {
+    lv_obj_set_style_text_color(ui_Countdown, lv_color_hex(ARC_RED), LV_PART_MAIN);
+    setCountdownFont(&ui_font_DynaPuff_110);
+    overtimeActive = true;
+  }
+  if (overSeconds == overtimeShown) return;
+  overtimeShown = overSeconds;
+  lv_label_set_text_fmt(ui_Countdown, "+%d", overSeconds);
+}
+
 void Display::cycleTimerFinish() {
   if (millis() - lastFinishChange >= 800) {
     finishColorDark = !finishColorDark;
     setArcColor(lv_color_hex(finishColorDark ? ARC_DARK_RED : ARC_RED));
     lastFinishChange = millis();
   }
+}
+
+// Alarm over: leave the arc steady red
+void Display::endTimerFinish() {
+  finishColorDark = false;
+  setArcColor(lv_color_hex(ARC_RED));
 }

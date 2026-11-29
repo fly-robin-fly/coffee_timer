@@ -10,7 +10,7 @@
   "ranges": [
     "0x30-0x39"
   ],
-  "symbols": "",
+  "symbols": "+",
   "customparams": "--no-compress --no-prefilter",
   "uploaded": false
 }

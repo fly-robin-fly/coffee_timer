@@ -11,7 +11,7 @@
 int remSeconds = 0;          // remaining seconds
 int selSeconds = 0;          // selected  timer seconds
 unsigned long lastTick = 0;  // last count tick timestamp
-unsigned long startedBeeping = 0;
+unsigned long finishedAt = 0;    // timestamp when the countdown reached 0
 
 
 void setup() {
@@ -60,17 +60,24 @@ void loop() {
       remSeconds--;
       Display::updateTimer(remSeconds);
       lastTick = millis();
-      if (remSeconds == 0) startedBeeping = millis();
+      if (remSeconds == 0) finishedAt = millis();
     }
     Display::updateArc((selSeconds - remSeconds) * 1000UL + (millis() - lastTick), selSeconds);
   }
 
-  // --------- alarm ---------
+  // --------- alarm, then overtime ---------
+  unsigned long overMs = 0;
   if (remSeconds == 0 && selSeconds > 0) {
+    overMs = millis() - finishedAt;
+    if (overMs >= OVERTIME_MAX_SECONDS * 1000UL) Util::deepSleep(true);  // before "+60" is shown
     Display::updateArc(selSeconds * 1000UL, selSeconds);
-    bool waitingLong = Beeper::cycleBeeper();
-    if (waitingLong) Display::cycleTimerFinish();
-    if (millis() - startedBeeping >= 1000 * 30) Util::deepSleep(true);
+    Display::updateOvertime(overMs / 1000);
+    if (overMs < ALARM_BEEP_SECONDS * 1000UL) {
+      bool waitingLong = Beeper::cycleBeeper();
+      if (waitingLong) Display::cycleTimerFinish();
+    } else {
+      Display::endTimerFinish();
+    }
   }
 
   // No orientation detected since boot: sleep silently

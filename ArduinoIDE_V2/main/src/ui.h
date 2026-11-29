@@ -37,9 +37,9 @@ extern "C" {
 extern lv_obj_t * ui____initial_actions0;
 
 // FONTS
-LV_FONT_DECLARE(ui_font_DynaPuff_54);
-LV_FONT_DECLARE(ui_font_DynaPuff_170);
 LV_FONT_DECLARE(ui_font_DynaPuff_110);
+LV_FONT_DECLARE(ui_font_DynaPuff_170);
+LV_FONT_DECLARE(ui_font_DynaPuff_54);
 
 // UI INIT
 void ui_init(void);

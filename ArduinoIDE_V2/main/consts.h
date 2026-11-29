@@ -14,6 +14,9 @@
 #define ORI_ENTER_THRESHOLD 0.8f  // g needed on an axis to detect a new orientation
 #define ORI_HOLD_THRESHOLD 0.6f   // g needed to keep the current orientation (hysteresis)
 
+#define ALARM_BEEP_SECONDS 30     // alarm beeps this long after 0
+#define OVERTIME_MAX_SECONDS 60 // keep counting overtime up to this, then sleep
+
 constexpr int timers[4] = { 120, 180, 240, 360 };
 constexpr int beepDurations[3] = { 120, 120, 100 };
 constexpr int beepFrequencies[3] = { 1500, 1000, 2000 };
