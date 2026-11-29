@@ -11,6 +11,7 @@
 int remSeconds = 0;          // remaining seconds
 int selSeconds = 0;          // selected  timer seconds
 unsigned long lastTick = 0;  // last count tick timestamp
+unsigned long timerStarted = 0;  // timestamp of the last timer (re)start
 unsigned long finishedAt = 0;    // timestamp when the countdown reached 0
 
 
@@ -51,6 +52,7 @@ void loop() {
       Display::updateTimer(remSeconds);
       Display::updateArc(0, selSeconds);
       lastTick = millis();
+      timerStarted = lastTick;
     }
   }
 
@@ -80,6 +82,13 @@ void loop() {
       Display::endTimerFinish();
     }
   }
+
+  // --------- backlight ---------
+  bool dim = selSeconds > 0
+             && millis() - timerStarted >= BL_FULL_AFTER_START_MS
+             && !(selSeconds > 60 && remSeconds <= BL_MINUTE_FULL_FROM_S && remSeconds >= BL_MINUTE_FULL_TO_S)  // around the switch to < 1 min
+             && remSeconds > BL_FULL_BEFORE_END_S;  // last seconds, alarm and overtime stay bright
+  Display::setBacklight(dim ? BL_DIM : BL_FULL);
 
   // No orientation detected since boot: sleep silently
   if (selSeconds == 0 && millis() >= 1000 * 30) Util::deepSleep(false);

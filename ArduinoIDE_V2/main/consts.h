@@ -18,6 +18,14 @@
 #define ALARM_BEEP_SECONDS 30     // alarm beeps this long after 0
 #define OVERTIME_MAX_SECONDS 60 // keep counting overtime up to this, then sleep
 
+#define BL_FULL 255
+#define BL_DIM 60
+#define BL_FULL_AFTER_START_MS 3000  // full brightness right after a timer starts
+#define BL_FULL_BEFORE_END_S 10      // full brightness for the last seconds
+#define BL_MINUTE_FULL_FROM_S 62     // full brightness from "01:02" ...
+#define BL_MINUTE_FULL_TO_S 58       // ... to "58", so the switch to < 1 min is visible
+#define BL_FADE_MS 500
+
 constexpr int timers[4] = { 120, 180, 240, 360 };
 constexpr int beepDurations[3] = { 120, 120, 100 };
 constexpr int beepFrequencies[3] = { 1500, 1000, 2000 };

@@ -19,6 +19,7 @@ bool displayInitialized = false;
 #define ARC_DARK_RED 0x4d0000
 
 static lv_color_t countdownColor;  // theme text color, restored after overtime
+static uint8_t backlightLevel = BL_FULL;
 
 void disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p) {
   uint32_t w = (area->x2 - area->x1 + 1);
@@ -37,6 +38,9 @@ void Display::setup() {
   // Initialize TFT
   tft.begin();
   tft.setRotation(0);  // Let LVGL handle software rotation
+  ledcAttach(TFT_BL_PIN, 5000, 8);  // PWM backlight, replaces the plain HIGH from above
+  ledcWrite(TFT_BL_PIN, BL_FULL);
+  backlightLevel = BL_FULL;
 
   // Initialize LVGL
   lv_init();
@@ -77,6 +81,8 @@ void Display::updateBattery(int percentage) {
 void Display::deepSleep() {
   // Not started yet (early re-sleep after wake): panel is still asleep from last time
   if (!displayInitialized) return;
+  ledcDetach(TFT_BL_PIN);
+  pinMode(TFT_BL_PIN, OUTPUT);
   digitalWrite(TFT_BL_PIN, LOW);
   // Send GC9A01 Sleep In command
   tft.writecommand(0x10); 
@@ -186,4 +192,10 @@ void Display::cycleTimerFinish() {
 void Display::endTimerFinish() {
   finishColorDark = false;
   setArcColor(lv_color_hex(ARC_RED));
+}
+
+void Display::setBacklight(uint8_t level) {
+  if (!displayInitialized || level == backlightLevel) return;
+  ledcFade(TFT_BL_PIN, backlightLevel, level, BL_FADE_MS);
+  backlightLevel = level;
 }

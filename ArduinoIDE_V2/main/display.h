@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "consts.h"
 
 namespace Display {
@@ -12,4 +13,5 @@ void updateArc(unsigned long elapsedMs, int selSeconds);
 void updateOvertime(int overSeconds);
 void cycleTimerFinish();
 void endTimerFinish();
+void setBacklight(uint8_t level);
 }
