@@ -98,15 +98,15 @@ static void setCountdownFont(const lv_font_t *font) {
 void Display::updateTimer(int remSeconds, int selSeconds) {
   int minutes = (int)remSeconds / 60;
   int seconds = (int)remSeconds % 60;
-  if (remSeconds >= 60) {
+  if (remSeconds > 60) {
     setCountdownFont(&ui_font_DynaPuff_54);
     lv_label_set_text_fmt(ui_Countdown, "%02d:%02d", minutes, seconds);
-  } else if (remSeconds >= 10) {
+  } else if (remSeconds >= 10) {  // 60 is shown as "60", not "01:00"
     setCountdownFont(&ui_font_DynaPuff_110);
-    lv_label_set_text_fmt(ui_Countdown, "%d", seconds);
+    lv_label_set_text_fmt(ui_Countdown, "%d", remSeconds);
   } else {
     setCountdownFont(&ui_font_DynaPuff_170);
-    lv_label_set_text_fmt(ui_Countdown, "%d", seconds);
+    lv_label_set_text_fmt(ui_Countdown, "%d", remSeconds);
   }
   int progress = 100 - ((remSeconds * 100) / selSeconds);
   lv_arc_set_value(ui_Arc1, progress);
