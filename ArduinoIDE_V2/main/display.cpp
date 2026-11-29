@@ -13,6 +13,11 @@ static lv_color_t buf[240 * 20];
 lv_disp_drv_t disp_drv;
 bool displayInitialized = false;
 
+#define ARC_GREEN 0x33cc33
+#define ARC_ORANGE 0xff9933
+#define ARC_RED 0xf55442
+#define ARC_DARK_RED 0x4d0000
+
 void disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p) {
   uint32_t w = (area->x2 - area->x1 + 1);
   uint32_t h = (area->y2 - area->y1 + 1);
@@ -43,6 +48,7 @@ void Display::setup() {
   lv_disp_drv_register(&disp_drv);
 
   ui_init();
+  lv_arc_set_range(ui_Arc1, 0, 1000);  // finer steps for a smooth progress arc
   displayInitialized = true;
 }
 
@@ -74,6 +80,25 @@ void Display::deepSleep() {
   delay(120); // Required transition delay for the controller to power down
 }
 
+// Arc state, reset whenever a new timer starts
+static int arcValue = -1;
+static uint16_t arcColor = 0;
+unsigned long lastFinishChange = 0;
+bool finishColorDark = false;
+
+static void setArcColor(lv_color_t c) {
+  if (c.full == arcColor) return;
+  lv_obj_set_style_arc_color(ui_Arc1, c, LV_PART_INDICATOR);
+  arcColor = c.full;
+}
+
+static void resetTimerStyle() {
+  arcValue = -1;
+  arcColor = 0;
+  setArcColor(lv_color_hex(ARC_GREEN));
+  finishColorDark = false;
+}
+
 void Display::rotateScreen(Orientation ori) {
   switch (ori) {
     case Orientation::DEG_0: tft.setRotation(0); break;
@@ -82,7 +107,7 @@ void Display::rotateScreen(Orientation ori) {
     case Orientation::DEG_270: tft.setRotation(3); break;
     default: tft.setRotation(0);
   }
-  lv_obj_set_style_arc_color(ui_Arc1, lv_color_hex(0x2095F6), LV_PART_INDICATOR); // reset color to normal
+  resetTimerStyle();
   lv_obj_invalidate(lv_scr_act());
 }
 
@@ -95,31 +120,43 @@ static void setCountdownFont(const lv_font_t *font) {
   countdownFont = font;
 }
 
-void Display::updateTimer(int remSeconds, int selSeconds) {
-  int minutes = (int)remSeconds / 60;
-  int seconds = (int)remSeconds % 60;
-  if (remSeconds > 60) {
+// MM:SS above 60 s, then seconds only, then a single digit
+static void showTime(int secs) {
+  if (secs > 60) {
     setCountdownFont(&ui_font_DynaPuff_54);
-    lv_label_set_text_fmt(ui_Countdown, "%02d:%02d", minutes, seconds);
-  } else if (remSeconds >= 10) {  // 60 is shown as "60", not "01:00"
+    lv_label_set_text_fmt(ui_Countdown, "%02d:%02d", secs / 60, secs % 60);
+  } else if (secs >= 10) {  // 60 is shown as "60", not "01:00"
     setCountdownFont(&ui_font_DynaPuff_110);
-    lv_label_set_text_fmt(ui_Countdown, "%d", remSeconds);
+    lv_label_set_text_fmt(ui_Countdown, "%d", secs);
   } else {
     setCountdownFont(&ui_font_DynaPuff_170);
-    lv_label_set_text_fmt(ui_Countdown, "%d", remSeconds);
+    lv_label_set_text_fmt(ui_Countdown, "%d", secs);
   }
-  int progress = 100 - ((remSeconds * 100) / selSeconds);
-  lv_arc_set_value(ui_Arc1, progress);
 }
 
-unsigned long lastFinishChange = 0;
-bool finishColorState = false;
+void Display::updateTimer(int remSeconds) {
+  showTime(remSeconds);
+}
+
+void Display::updateArc(unsigned long elapsedMs, int selSeconds) {
+  if (selSeconds <= 0) return;
+  unsigned long total = selSeconds * 1000UL;
+  if (elapsedMs > total) elapsedMs = total;
+  int value = elapsedMs * 1000UL / total;
+  if (value == arcValue) return;
+  arcValue = value;
+  lv_arc_set_value(ui_Arc1, value);
+  // green -> orange over the first half, orange -> red over the second
+  lv_color_t c = value < 500
+    ? lv_color_mix(lv_color_hex(ARC_ORANGE), lv_color_hex(ARC_GREEN), value * 255 / 500)
+    : lv_color_mix(lv_color_hex(ARC_RED), lv_color_hex(ARC_ORANGE), (value - 500) * 255 / 500);
+  setArcColor(c);
+}
 
 void Display::cycleTimerFinish() {
-  if (millis() - lastFinishChange >= 800 ) {
-    if (finishColorState) lv_obj_set_style_arc_color(ui_Arc1, lv_color_hex(0x2095F6), LV_PART_INDICATOR);
-    else lv_obj_set_style_arc_color(ui_Arc1, lv_color_hex(0xf55442), LV_PART_INDICATOR);
-    finishColorState = !finishColorState;
+  if (millis() - lastFinishChange >= 800) {
+    finishColorDark = !finishColorDark;
+    setArcColor(lv_color_hex(finishColorDark ? ARC_DARK_RED : ARC_RED));
     lastFinishChange = millis();
   }
 }

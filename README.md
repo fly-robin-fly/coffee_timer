@@ -13,7 +13,7 @@ A button-less, battery-powered brew timer built on a round 1.28" ESP32-S3 displa
   | 180° | 3:00 |
   | 270° | 4:00 |
 
-- **Countdown.** A round progress arc and an `MM:SS` label show the remaining time. From 60 seconds down only the seconds are shown in a larger font, below ten seconds a single large digit.
+- **Countdown.** A round progress arc, smoothly filling and fading green → orange → red, and an `MM:SS` label show the remaining time. From 60 seconds down only the seconds are shown in a larger font, below ten seconds a single large digit.
 - **Finished.** When the time is up, the device beeps and the arc flashes red/blue. After 30 s it goes to sleep on its own.
 - **Sleep.** Laying the device face up or face down plays a short shutdown sound and puts it into deep sleep.
 - **Wake up.** Picking it up wakes it via the accelerometer's wake-on-motion interrupt. If it is still lying flat (e.g. someone bumped the table), it goes straight back to sleep without turning on the screen or beeping.

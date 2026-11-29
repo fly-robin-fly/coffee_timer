@@ -7,6 +7,7 @@ void setup();
 void updateBattery(int percentage);
 void deepSleep();
 void rotateScreen(Orientation ori);
-void updateTimer(int seconds, int selSeconds);
+void updateTimer(int remSeconds);
+void updateArc(unsigned long elapsedMs, int selSeconds);
 void cycleTimerFinish();
 }
