@@ -14,6 +14,7 @@
 #define ORI_ENTER_THRESHOLD 0.8f  // g needed on an axis to detect a new orientation
 #define ORI_HOLD_THRESHOLD 0.6f   // g needed to keep the current orientation (hysteresis)
 
+#define HINT_BEEP_SECONDS 15      // short hint beep at this remaining time
 #define ALARM_BEEP_SECONDS 30     // alarm beeps this long after 0
 #define OVERTIME_MAX_SECONDS 60 // keep counting overtime up to this, then sleep
 

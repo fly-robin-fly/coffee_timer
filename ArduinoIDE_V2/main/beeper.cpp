@@ -22,6 +22,12 @@ void Beeper::playShutdown() {
   beep(1000, 150);
 }
 
+void Beeper::playHint() {
+  beep(2000, 150);
+  delay(100);
+  beep(2000, 150);
+}
+
 void Beeper::setup() {
   gpio_hold_dis((gpio_num_t)BEEPER_PIN);
   pinMode(BEEPER_PIN, OUTPUT);

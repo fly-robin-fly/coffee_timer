@@ -60,6 +60,7 @@ void loop() {
       remSeconds--;
       Display::updateTimer(remSeconds);
       lastTick = millis();
+      if (remSeconds == HINT_BEEP_SECONDS && selSeconds > HINT_BEEP_SECONDS) Beeper::playHint();
       if (remSeconds == 0) finishedAt = millis();
     }
     Display::updateArc((selSeconds - remSeconds) * 1000UL + (millis() - lastTick), selSeconds);
